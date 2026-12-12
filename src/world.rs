@@ -1,0 +1,30 @@
+use crate::particle::Particle;
+use crate::spring::Spring;
+use crate::environment::Environment;
+
+pub struct World {
+    pub particles: Vec<Particle>,
+    pub springs: Vec<Spring>,
+    pub environment: Environment,
+}
+
+impl World {
+    pub fn new() -> Self {
+        World {
+            particles: Vec::new(),
+            springs: Vec::new(),
+            environment: Environment::new(0.0, 0.0)
+                // .as_moon(),
+        }
+    }
+
+    pub fn add_particle(&mut self, particle: Particle) -> usize {
+        self.particles.push(particle);
+        self.particles.len() - 1
+    }
+
+    pub fn add_spring(&mut self, spring: Spring) -> usize {
+        self.springs.push(spring);
+        self.springs.len() - 1
+    }
+}
