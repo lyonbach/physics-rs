@@ -50,12 +50,14 @@ impl Particle {
     }
 
     pub fn as_fixed(mut self) -> Particle {
-        self.mass = f32::INFINITY;
         self.fixed = true;
         self
     }
 
     pub fn step(&mut self, dt: f32) {
+        if self.fixed {
+            return;
+        }
         self.acc = self.force.scale(1.0 / self.mass);
         self.acc.add_to(self.external_acc);
         self.vel.add_to(self.acc.scale(dt));
@@ -160,10 +162,13 @@ mod tests {
         let mut p = Particle::new(1)
             .with_mass(1.0)
             .with_pos(initial_pos)
+            .with_vel(Vec2::new(10.0, 0.0))
             .as_fixed();
 
-        p.apply(Vec2::new(1.0, 0.0));
-        p.step(1.0);
+        for _ in 0..1000 {
+            p.apply(Vec2::new(1.0, 0.0));
+            p.step(1.0);
+        }
 
         assert_eq!(p.pos, initial_pos);
     }
