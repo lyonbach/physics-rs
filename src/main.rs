@@ -25,26 +25,29 @@ fn window_conf() -> Conf {
 }
 
 #[macroquad::main(window_conf)]
-async fn main() {   
+async fn main() {
     let mut world: World = World::new();
 
     // Will be moved to a separate function for initialization later
     world.add_particle(
         Particle::new(0)
             .with_pos(math::Vec2::new(screen_width() / 2.0 - 100.0, screen_height() / 2.0))
-    );
-    world.add_particle(
-        Particle::new(1)
+            .with_mass(100.0)
+        );
+        world.add_particle(
+            Particle::new(1)
             .with_pos(math::Vec2::new(screen_width() / 2.0 - 100.0 + 200.0, screen_height() / 2.0))
-    );
-    world.add_particle(
-        Particle::new(2)
+            .with_mass(100.0)
+        );
+        world.add_particle(
+            Particle::new(2)
             .with_pos(math::Vec2::new(screen_width() / 2.0, screen_height() / 2.0 - 100.0))
+            .as_fixed()
     );
 
-    let stiffness = 10000.0; // mass/s^2
-    let damping = 10.0;    // N·s/px
-    let rl01 = world.particles[0].pos.sub(world.particles[1].pos).length()-10.0;
+    let stiffness = 100000.0; // mass/s^2
+    let damping = 1000.0;    // N·s/px
+    let rl01 = world.particles[0].pos.sub(world.particles[1].pos).length();
     let rl12 = world.particles[1].pos.sub(world.particles[2].pos).length();
     let rl02 = world.particles[0].pos.sub(world.particles[2].pos).length();
 

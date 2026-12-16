@@ -14,7 +14,7 @@ impl World {
             particles: Vec::new(),
             springs: Vec::new(),
             environment: Environment::new(0.0, 0.0)
-                // .as_moon(),
+                .as_earth(),
         }
     }
 
@@ -27,4 +27,5 @@ impl World {
         self.springs.push(spring);
         self.springs.len() - 1
     }
+
 }
