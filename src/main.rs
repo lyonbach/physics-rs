@@ -32,7 +32,7 @@ async fn main() {
     world.add_particle(
         Particle::new(0)
             .with_pos(math::Vec2::new(screen_width() / 2.0 - 100.0, screen_height() / 2.0))
-            .with_mass(100.0)
+            .as_fixed()
         );
         world.add_particle(
             Particle::new(1)
@@ -42,7 +42,7 @@ async fn main() {
         world.add_particle(
             Particle::new(2)
             .with_pos(math::Vec2::new(screen_width() / 2.0, screen_height() / 2.0 - 100.0))
-            .as_fixed()
+            .with_mass(100.0)
     );
 
     let stiffness = 100000.0; // mass/s^2
