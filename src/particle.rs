@@ -43,9 +43,9 @@ impl Particle {
         self
     }
 
-    pub fn with_mass(mut self, amount: f32) -> Particle {
-        assert!(amount > 0.0);
-        self.mass = amount;
+    pub fn with_mass(mut self, mass: f32) -> Particle {
+        assert!(mass > 0.0);
+        self.mass = mass;
         self
     }
 

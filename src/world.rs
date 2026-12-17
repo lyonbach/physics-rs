@@ -13,7 +13,7 @@ impl World {
         World {
             particles: Vec::new(),
             springs: Vec::new(),
-            environment: Environment::new(0.0, 0.0)
+            environment: Environment::new(0.0, 0.0, 1.0, 0.5)
                 .as_earth(),
         }
     }

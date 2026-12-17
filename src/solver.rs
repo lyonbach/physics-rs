@@ -1,4 +1,6 @@
-use crate::constants::ABSOLUTE_EPSILON;
+use macroquad::window::{screen_height, screen_width};
+
+use crate::constants::{ABSOLUTE_EPSILON, INTEGRATION_EPSILON};
 use crate::math::Vec2;
 use crate::world::World;
 
@@ -20,6 +22,10 @@ impl Solver {
         self.simulation_step = step;
         self
     }
+
+    // fn apply_friction_on_surface(&self, velocity: Vec2) -> Vec2 {
+        
+    // }
 
     pub fn step(&mut self, world: &mut World, dt: f32) {
         for i in 0..world.springs.len() {
@@ -55,10 +61,43 @@ impl Solver {
         }
 
         for i in 0..world.particles.len() {
-            // We apply what is to be applied here now.
             let particle = &mut world.particles[i];
             particle.apply_acc(Vec2::new(0.0, world.environment.gravity));
             particle.step(dt);
+
+            // First we check the collision.
+            let mut speed_x: f32 = particle.vel.x;
+            let mut speed_y: f32 = particle.vel.y;
+            let sign_x = speed_x.signum();
+            let sign_y = speed_y.signum();
+            if particle.pos.y < 0.0 {
+                particle.pos.y = 0.0;
+                speed_x = particle.vel.x - sign_x * (1.0 + world.environment.friction.powf(self.simulation_step));  // FIXME
+                speed_y = particle.vel.y * -1.0 * world.environment.restitution;
+            }
+            if particle.pos.y > screen_height() {
+                particle.pos.y = screen_height();
+                speed_x = particle.vel.x - sign_x * (1.0 + world.environment.friction.powf(self.simulation_step));  // FIXME
+                speed_y = particle.vel.y * -1.0 * world.environment.restitution;
+            }
+            if particle.pos.x < 0.0 {
+                particle.pos.x = 0.0;
+                speed_x = particle.vel.x * -1.0 * world.environment.restitution;
+                speed_y = particle.vel.y - sign_y * (1.0 + world.environment.friction.powf(self.simulation_step));  // FIXME
+            }
+            if particle.pos.x > screen_width() {
+                particle.pos.x = screen_width();
+                speed_x = particle.vel.x * -1.0 * world.environment.restitution;
+                speed_y = particle.vel.y - sign_y * (1.0 + world.environment.friction.powf(self.simulation_step));  // FIXME
+            }
+            if speed_x.abs() < INTEGRATION_EPSILON {
+                speed_x = 0.0;
+            }
+            if speed_y.abs() < INTEGRATION_EPSILON {
+                speed_y = 0.0;
+            }
+            particle.vel.x = speed_x;
+            particle.vel.y = speed_y;
         }
 
         self.simulation_time += dt;

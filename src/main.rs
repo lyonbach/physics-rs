@@ -10,7 +10,14 @@ mod hud;
 
 
 use macroquad::prelude::*;
-use crate::{particle::Particle, world::World, spring::Spring, hud::Hud, renderer::Renderer, solver::Solver};
+use crate::{
+    hud::Hud,
+    particle::Particle,
+    renderer::Renderer,
+    solver::Solver,
+    spring::Spring,
+    world::World,
+};
 
 #[cfg(test)]
 mod test_utilities;
@@ -32,7 +39,8 @@ async fn main() {
     world.add_particle(
         Particle::new(0)
             .with_pos(math::Vec2::new(screen_width() / 2.0 - 100.0, screen_height() / 2.0))
-            .as_fixed()
+            .with_mass(100.0)
+            // .as_fixed()
         );
         world.add_particle(
             Particle::new(1)
@@ -81,7 +89,7 @@ async fn main() {
 
     let renderer = Renderer::new();
     let mut solver = Solver::new()
-        .with_step(1.0/600.0);
+        .with_step(1.0/6000.0);
     let mut hud       = Hud::new();
 
 

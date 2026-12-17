@@ -27,7 +27,7 @@ impl Renderer {
             let diff = current_length - spring.rest_length;
             let tension = spring.stiffness * diff.abs();
             
-            let f_ref = 100.0 * world.environment.gravity;   // mass 100 × g
+            let f_ref = 5000.0 * world.environment.gravity;   // mass 5000 × g
             let magnitude = (tension / f_ref).min(1.0);
 
             draw_line(a.pos.x, a.pos.y, b.pos.x, b.pos.y, 2.0, GRAY);
