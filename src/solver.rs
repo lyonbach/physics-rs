@@ -5,9 +5,16 @@ use crate::math::Vec2;
 use crate::world::World;
 
 
+struct Bounds {
+    pub min: Vec2,
+    pub max: Vec2,
+}
+
+
 pub struct Solver {
     pub simulation_time: f32,
     pub simulation_step: f32,
+    pub bounds: Bounds,
 }
 
 impl Solver {
@@ -15,6 +22,10 @@ impl Solver {
         Self {
             simulation_time: 0.0,
             simulation_step: 1.0 / 600.0,
+            bounds: Bounds {
+                min: Vec2::new(0.0, 0.0),
+                max: Vec2::new(screen_width(), screen_height()),
+            },
         }
     }
 
@@ -23,12 +34,9 @@ impl Solver {
         self
     }
 
-    fn eliminate_jitter(&self, velocity: f32, gravity: f32, dt: f32) -> f32 {
-        if velocity.abs() < 2.0 * gravity * dt {
-            0.0
-        } else {
-            velocity
-        }
+    pub fn with_bounds(mut self, min: Vec2, max: Vec2) -> Solver {
+        self.bounds = Bounds { min, max };
+        self
     }
 
     pub fn step(&mut self, world: &mut World, dt: f32) {
@@ -48,7 +56,7 @@ impl Solver {
             }
 
             let mag = (rest - length) * k;
-            let dir = diff.normalize();
+            let dir = diff.scale(1.0 / length);
 
             let rel_v = pa.vel.sub(pb.vel).dot(dir);
             let f = dir.scale(mag - c * rel_v);
@@ -76,26 +84,26 @@ impl Solver {
             let mut vel_x: f32 = particle.vel.x;
             let mut vel_y: f32 = particle.vel.y;
             let (vx_in, vy_in) = (particle.vel.x, particle.vel.y);
-            if particle.pos.y < 0.0 {
-                particle.pos.y = 0.0;
+            if particle.pos.y < self.bounds.min.y {
+                particle.pos.y = self.bounds.min.y;
                 let delta_vt = vy_in * mu * (1.0 + e);  // Find the shear velocity change due to friction
                 vel_y = self.eliminate_jitter(vel_y * -1.0 * e, g, dt);
                 vel_x = self.eliminate_jitter((vel_x.abs() - delta_vt.abs()).max(0.0) * vel_x.signum(), g, dt);
             }
-            if particle.pos.y > screen_height() {
-                particle.pos.y = screen_height();
+            if particle.pos.y > self.bounds.max.y {
+                particle.pos.y = self.bounds.max.y;
                 let delta_vt = vy_in * mu * (1.0 + e);
                 vel_y = self.eliminate_jitter(vel_y * -1.0 * e, g, dt);
                 vel_x = self.eliminate_jitter((vel_x.abs() - delta_vt.abs()).max(0.0) * vel_x.signum(), g, dt);
             }
-            if particle.pos.x < 0.0 {
-                particle.pos.x = 0.0;
+            if particle.pos.x < self.bounds.min.x {
+                particle.pos.x = self.bounds.min.x;
                 let delta_vt = vx_in * mu * (1.0 + e);
                 vel_x = self.eliminate_jitter(vel_x * -1.0 * e, g, dt);
                 vel_y = self.eliminate_jitter((vel_y.abs() - delta_vt.abs()).max(0.0) * vel_y.signum(), g, dt);
             }
-            if particle.pos.x > screen_width() {
-                particle.pos.x = screen_width();
+            if particle.pos.x > self.bounds.max.x {
+                particle.pos.x = self.bounds.max.x;
                 let delta_vt = vx_in * mu * (1.0 + e);
                 vel_x = self.eliminate_jitter(vel_x * -1.0 * e, g, dt);
                 vel_y = self.eliminate_jitter((vel_y.abs() - delta_vt.abs()).max(0.0) * vel_y.signum(), g, dt);
@@ -105,6 +113,14 @@ impl Solver {
         }
 
         self.simulation_time += dt;
+    }
+
+    fn eliminate_jitter(&self, velocity: f32, gravity: f32, dt: f32) -> f32 {
+        if velocity.abs() < 2.0 * gravity * dt {
+            0.0
+        } else {
+            velocity
+        }
     }
 
 }
