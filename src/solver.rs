@@ -66,38 +66,40 @@ impl Solver {
             particle.step(dt);
 
             // First we check the collision.
-            let mut speed_x: f32 = particle.vel.x;
-            let mut speed_y: f32 = particle.vel.y;
-            let sign_x = speed_x.signum();
-            let sign_y = speed_y.signum();
+            let mut vel_x: f32 = particle.vel.x;
+            let mut vel_y: f32 = particle.vel.y;
             if particle.pos.y < 0.0 {
                 particle.pos.y = 0.0;
-                speed_x = particle.vel.x - sign_x * (1.0 + world.environment.friction.powf(self.simulation_step));  // FIXME
-                speed_y = particle.vel.y * -1.0 * world.environment.restitution;
+                vel_y = particle.vel.y * -1.0 * world.environment.restitution;
+                let delta_vt = vel_y * world.environment.friction;  // Find the shear velocity change due to friction
+                vel_x = (vel_x.abs() - delta_vt.abs()).max(0.0) * vel_x.signum();
             }
             if particle.pos.y > screen_height() {
                 particle.pos.y = screen_height();
-                speed_x = particle.vel.x - sign_x * (1.0 + world.environment.friction.powf(self.simulation_step));  // FIXME
-                speed_y = particle.vel.y * -1.0 * world.environment.restitution;
+                vel_y = particle.vel.y * -1.0 * world.environment.restitution;
+                let delta_vt = vel_y * world.environment.friction;
+                vel_x = (vel_x.abs() - delta_vt.abs()).max(0.0) * vel_x.signum();
             }
             if particle.pos.x < 0.0 {
                 particle.pos.x = 0.0;
-                speed_x = particle.vel.x * -1.0 * world.environment.restitution;
-                speed_y = particle.vel.y - sign_y * (1.0 + world.environment.friction.powf(self.simulation_step));  // FIXME
+                vel_x = particle.vel.x * -1.0 * world.environment.restitution;
+                let delta_vt = vel_x * world.environment.friction;
+                vel_y = (vel_y.abs() - delta_vt.abs()).max(0.0) * vel_y.signum();
             }
             if particle.pos.x > screen_width() {
                 particle.pos.x = screen_width();
-                speed_x = particle.vel.x * -1.0 * world.environment.restitution;
-                speed_y = particle.vel.y - sign_y * (1.0 + world.environment.friction.powf(self.simulation_step));  // FIXME
+                vel_x = particle.vel.x * -1.0 * world.environment.restitution;
+                let delta_vt = vel_x * world.environment.friction;
+                vel_y = (vel_y.abs() - delta_vt.abs()).max(0.0) * vel_y.signum();
             }
-            if speed_x.abs() < INTEGRATION_EPSILON {
-                speed_x = 0.0;
+            if vel_x.abs() < INTEGRATION_EPSILON {
+                vel_x = 0.0;
             }
-            if speed_y.abs() < INTEGRATION_EPSILON {
-                speed_y = 0.0;
+            if vel_y.abs() < INTEGRATION_EPSILON {
+                vel_y = 0.0;
             }
-            particle.vel.x = speed_x;
-            particle.vel.y = speed_y;
+            particle.vel.x = vel_x;
+            particle.vel.y = vel_y;
         }
 
         self.simulation_time += dt;
