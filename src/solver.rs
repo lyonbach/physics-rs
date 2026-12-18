@@ -1,6 +1,6 @@
 use macroquad::window::{screen_height, screen_width};
 
-use crate::constants::{ABSOLUTE_EPSILON, INTEGRATION_EPSILON};
+use crate::constants::ABSOLUTE_EPSILON;
 use crate::math::Vec2;
 use crate::world::World;
 
@@ -23,9 +23,13 @@ impl Solver {
         self
     }
 
-    // fn apply_friction_on_surface(&self, velocity: Vec2) -> Vec2 {
-        
-    // }
+    fn eliminate_jitter(&self, velocity: f32, gravity: f32, dt: f32) -> f32 {
+        if velocity.abs() < 2.0 * gravity * dt {
+            0.0
+        } else {
+            velocity
+        }
+    }
 
     pub fn step(&mut self, world: &mut World, dt: f32) {
         for i in 0..world.springs.len() {
@@ -60,43 +64,41 @@ impl Solver {
 
         }
 
+        let e = world.environment.restitution;
+        let g = world.environment.gravity;
+        let mu = world.environment.friction;
         for i in 0..world.particles.len() {
             let particle = &mut world.particles[i];
-            particle.apply_acc(Vec2::new(0.0, world.environment.gravity));
+            particle.apply_acc(Vec2::new(0.0, g));
             particle.step(dt);
 
             // First we check the collision.
             let mut vel_x: f32 = particle.vel.x;
             let mut vel_y: f32 = particle.vel.y;
+            let (vx_in, vy_in) = (particle.vel.x, particle.vel.y);
             if particle.pos.y < 0.0 {
                 particle.pos.y = 0.0;
-                vel_y = particle.vel.y * -1.0 * world.environment.restitution;
-                let delta_vt = vel_y * world.environment.friction;  // Find the shear velocity change due to friction
-                vel_x = (vel_x.abs() - delta_vt.abs()).max(0.0) * vel_x.signum();
+                let delta_vt = vy_in * mu * (1.0 + e);  // Find the shear velocity change due to friction
+                vel_y = self.eliminate_jitter(vel_y * -1.0 * e, g, dt);
+                vel_x = self.eliminate_jitter((vel_x.abs() - delta_vt.abs()).max(0.0) * vel_x.signum(), g, dt);
             }
             if particle.pos.y > screen_height() {
                 particle.pos.y = screen_height();
-                vel_y = particle.vel.y * -1.0 * world.environment.restitution;
-                let delta_vt = vel_y * world.environment.friction;
-                vel_x = (vel_x.abs() - delta_vt.abs()).max(0.0) * vel_x.signum();
+                let delta_vt = vy_in * mu * (1.0 + e);
+                vel_y = self.eliminate_jitter(vel_y * -1.0 * e, g, dt);
+                vel_x = self.eliminate_jitter((vel_x.abs() - delta_vt.abs()).max(0.0) * vel_x.signum(), g, dt);
             }
             if particle.pos.x < 0.0 {
                 particle.pos.x = 0.0;
-                vel_x = particle.vel.x * -1.0 * world.environment.restitution;
-                let delta_vt = vel_x * world.environment.friction;
-                vel_y = (vel_y.abs() - delta_vt.abs()).max(0.0) * vel_y.signum();
+                let delta_vt = vx_in * mu * (1.0 + e);
+                vel_x = self.eliminate_jitter(vel_x * -1.0 * e, g, dt);
+                vel_y = self.eliminate_jitter((vel_y.abs() - delta_vt.abs()).max(0.0) * vel_y.signum(), g, dt);
             }
             if particle.pos.x > screen_width() {
                 particle.pos.x = screen_width();
-                vel_x = particle.vel.x * -1.0 * world.environment.restitution;
-                let delta_vt = vel_x * world.environment.friction;
-                vel_y = (vel_y.abs() - delta_vt.abs()).max(0.0) * vel_y.signum();
-            }
-            if vel_x.abs() < INTEGRATION_EPSILON {
-                vel_x = 0.0;
-            }
-            if vel_y.abs() < INTEGRATION_EPSILON {
-                vel_y = 0.0;
+                let delta_vt = vx_in * mu * (1.0 + e);
+                vel_x = self.eliminate_jitter(vel_x * -1.0 * e, g, dt);
+                vel_y = self.eliminate_jitter((vel_y.abs() - delta_vt.abs()).max(0.0) * vel_y.signum(), g, dt);
             }
             particle.vel.x = vel_x;
             particle.vel.y = vel_y;
