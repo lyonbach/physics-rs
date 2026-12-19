@@ -17,6 +17,7 @@ use crate::{
     solver::Solver,
     spring::Spring,
     world::World,
+    math::Vec2f
 };
 
 #[cfg(test)]
@@ -38,23 +39,23 @@ async fn main() {
     // Will be moved to a separate function for initialization later
     world.add_particle(
         Particle::new(0)
-            .with_pos(math::Vec2::new(screen_width() / 2.0 - 100.0, screen_height() / 2.0))
+            .with_pos(math::Vec2f::new(screen_width() / 2.0 - 100.0, screen_height() / 2.0))
             .with_mass(100.0)
             // .as_fixed()
         );
         world.add_particle(
             Particle::new(1)
-            .with_pos(math::Vec2::new(screen_width() / 2.0 - 100.0 + 200.0, screen_height() / 2.0))
+            .with_pos(math::Vec2f::new(screen_width() / 2.0 - 100.0 + 200.0, screen_height() / 2.0))
             .with_mass(100.0)
         );
         world.add_particle(
             Particle::new(2)
-            .with_pos(math::Vec2::new(screen_width() / 2.0, screen_height() / 2.0 - 100.0))
+            .with_pos(math::Vec2f::new(screen_width() / 2.0, screen_height() / 2.0 - 100.0))
             .with_mass(100.0)
     );
 
     let stiffness = 100000.0; // mass/s^2
-    let damping = 1000.0;    // N·s/px
+    let damping = 1000.0;    // mass/s
     let rl01 = world.particles[0].pos.sub(world.particles[1].pos).length();
     let rl12 = world.particles[1].pos.sub(world.particles[2].pos).length();
     let rl02 = world.particles[0].pos.sub(world.particles[2].pos).length();
@@ -89,13 +90,14 @@ async fn main() {
 
     let renderer = Renderer::new();
     let mut solver = Solver::new()
-        .with_step(1.0/6000.0);
+        .with_step(1.0/600.0)
+        .with_bounds(Vec2f::new(300.0, 50.0), Vec2f::new(1080.0, 600.0));
     let mut hud       = Hud::new();
 
 
     let mut accumulator = 0.0;
     loop {
-        let dt = get_frame_time();   // seconds since the last frame
+        let dt = get_frame_time().min(0.05);   // seconds since the last frame
         accumulator += dt;
         while accumulator >= solver.simulation_step {
             solver.step(&mut world, solver.simulation_step);

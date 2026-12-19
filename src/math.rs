@@ -2,47 +2,47 @@
  */
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Vec2 {
+pub struct Vec2f {
     pub x: f32,
     pub y: f32
 }
 
-impl Vec2 {
-    pub fn new(x: f32, y: f32) -> Vec2 {
-        Vec2 {x, y}
+impl Vec2f {
+    pub fn new(x: f32, y: f32) -> Vec2f {
+        Vec2f {x, y}
     }
 
-    pub fn add(self, other: Vec2) -> Vec2 {
-        Vec2::new (self.x + other.x, self.y + other.y)
+    pub fn add(self, other: Vec2f) -> Vec2f {
+        Vec2f::new (self.x + other.x, self.y + other.y)
     }
 
-    pub fn add_to(&mut self, other: Vec2) {
+    pub fn add_to(&mut self, other: Vec2f) {
         self.x += other.x;
         self.y += other.y;
     }
 
-    pub fn sub(self, other: Vec2) -> Vec2 {
-        Vec2::new(self.x - other.x, self.y - other.y)
+    pub fn sub(self, other: Vec2f) -> Vec2f {
+        Vec2f::new(self.x - other.x, self.y - other.y)
     }
     
-    pub fn scale (self, k: f32) -> Vec2 {
-        Vec2::new(self.x * k, self.y * k)
+    pub fn scale (self, k: f32) -> Vec2f {
+        Vec2f::new(self.x * k, self.y * k)
     }
 
     pub fn length(&self) -> f32 {
         self.x.hypot(self.y)
     }
 
-    pub fn zero () -> Vec2 {
-        Vec2::new(0.0, 0.0)
+    pub fn zero () -> Vec2f {
+        Vec2f::new(0.0, 0.0)
     }
 
-    pub fn dot(self, other: Vec2) -> f32 {
+    pub fn dot(self, other: Vec2f) -> f32 {
         self.x * other.x + self.y * other.y
     }
 
-    pub fn normalize(self) -> Vec2 {
+    pub fn normalize(self) -> Vec2f {
        let len = self.length();
-        if len < 1e-6 { Vec2::zero() } else { self.scale(1.0 / len) }   
+        if len < 1e-6 { Vec2f::zero() } else { self.scale(1.0 / len) }   
     }
 }
