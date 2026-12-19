@@ -17,6 +17,7 @@ use crate::{
     solver::Solver,
     spring::Spring,
     world::World,
+    math::Vec2
 };
 
 #[cfg(test)]
@@ -89,7 +90,8 @@ async fn main() {
 
     let renderer = Renderer::new();
     let mut solver = Solver::new()
-        .with_step(1.0/600.0);
+        .with_step(1.0/600.0)
+        .with_bounds(Vec2::new(300.0, 50.0), Vec2::new(1080.0, 600.0));
     let mut hud       = Hud::new();
 
 

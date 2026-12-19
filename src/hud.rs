@@ -62,5 +62,10 @@ impl Hud {
         let font_size = 20.0;
         let color = macroquad::color::WHITE;
         draw_multiline_text(&text, x, y+self.offset_y, font_size, Some(1.5), color);
+
+        // Draw simulation bounds
+        let (min_x, min_y) = (solver.bounds.min.x, solver.bounds.min.y);
+        let (max_x, max_y) = (solver.bounds.max.x, solver.bounds.max.y);
+        macroquad::shapes::draw_rectangle_lines(min_x, min_y, max_x - min_x, max_y - min_y, 2.0, color);
     }
 }

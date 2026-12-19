@@ -5,7 +5,7 @@ use crate::math::Vec2;
 use crate::world::World;
 
 
-struct Bounds {
+pub struct Bounds {
     pub min: Vec2,
     pub max: Vec2,
 }
@@ -24,7 +24,7 @@ impl Solver {
             simulation_step: 1.0 / 600.0,
             bounds: Bounds {
                 min: Vec2::new(0.0, 0.0),
-                max: Vec2::new(screen_width(), screen_height()),
+                max: Vec2::new(1024.0, 1024.0),
             },
         }
     }
