@@ -41,7 +41,6 @@ async fn main() {
         Particle::new(0)
             .with_pos(math::Vec2f::new(screen_width() / 2.0 - 100.0, screen_height() / 2.0))
             .with_mass(100.0)
-            // .as_fixed()
         );
         world.add_particle(
             Particle::new(1)
@@ -94,9 +93,40 @@ async fn main() {
         .with_bounds(Vec2f::new(300.0, 50.0), Vec2f::new(1080.0, 600.0));
     let mut hud       = Hud::new();
 
+    let test_force_coeff = 150000.0;
 
     let mut accumulator = 0.0;
     loop {
+
+        let keys_down = get_keys_down();
+        for key in keys_down {
+            if key == KeyCode::Escape {
+                println!("Escape pressed, exiting...");
+                return;
+            }
+
+            if key == KeyCode::W {
+                for particle in &mut world.particles {
+                    particle.apply(math::Vec2f::new(0.0, -test_force_coeff));
+                }
+            }
+            if key == KeyCode::S {
+                for particle in &mut world.particles {
+                    particle.apply(math::Vec2f::new(0.0, test_force_coeff));
+                }
+            }
+            if key == KeyCode::A {
+                for particle in &mut world.particles {
+                    particle.apply(math::Vec2f::new(-test_force_coeff, 0.0));
+                }
+            }
+            if key == KeyCode::D {
+                for particle in &mut world.particles {
+                    particle.apply(math::Vec2f::new(test_force_coeff, 0.0));
+                }
+            }
+        }
+
         let dt = get_frame_time().min(0.05);   // seconds since the last frame
         accumulator += dt;
         while accumulator >= solver.simulation_step {
