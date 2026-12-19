@@ -6,7 +6,7 @@ pub fn approx_equal(a: f32, b: f32) -> bool {
     diff <= ABSOLUTE_EPSILON || diff <= RELATIVE_EPSILON * a.abs().max(b.abs())
 }
 
-pub fn approx_equal_vec2(a: math::Vec2, b: math::Vec2) -> bool {
+pub fn approx_equal_vec2(a: math::Vec2f, b: math::Vec2f) -> bool {
     approx_equal(a.x, b.x) && approx_equal(a.y, b.y)
 }
 
@@ -22,8 +22,8 @@ mod tests {
 
     #[test]
     fn test_approx_equal_vec2() {
-        let a = math::Vec2 { x: 1.0, y: 2.0 };
-        let b = math::Vec2 { x: 1.0 + RELATIVE_EPSILON / 2.0, y: 2.0 };
+        let a = math::Vec2f { x: 1.0, y: 2.0 };
+        let b = math::Vec2f { x: 1.0 + RELATIVE_EPSILON / 2.0, y: 2.0 };
         assert!(approx_equal_vec2(a, b));
     }
 }

@@ -1,13 +1,11 @@
-use macroquad::window::{screen_height, screen_width};
-
 use crate::constants::ABSOLUTE_EPSILON;
-use crate::math::Vec2;
+use crate::math::Vec2f;
 use crate::world::World;
 
 
 pub struct Bounds {
-    pub min: Vec2,
-    pub max: Vec2,
+    pub min: Vec2f,
+    pub max: Vec2f,
 }
 
 
@@ -23,8 +21,8 @@ impl Solver {
             simulation_time: 0.0,
             simulation_step: 1.0 / 600.0,
             bounds: Bounds {
-                min: Vec2::new(0.0, 0.0),
-                max: Vec2::new(1024.0, 1024.0),
+                min: Vec2f::new(0.0, 0.0),
+                max: Vec2f::new(1024.0, 1024.0),
             },
         }
     }
@@ -34,7 +32,7 @@ impl Solver {
         self
     }
 
-    pub fn with_bounds(mut self, min: Vec2, max: Vec2) -> Solver {
+    pub fn with_bounds(mut self, min: Vec2f, max: Vec2f) -> Solver {
         self.bounds = Bounds { min, max };
         self
     }
@@ -77,7 +75,7 @@ impl Solver {
         let mu = world.environment.friction;
         for i in 0..world.particles.len() {
             let particle = &mut world.particles[i];
-            particle.apply_acc(Vec2::new(0.0, g));
+            particle.apply_acc(Vec2f::new(0.0, g));
             particle.step(dt);
 
             // First we check the collision.

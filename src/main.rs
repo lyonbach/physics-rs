@@ -17,7 +17,7 @@ use crate::{
     solver::Solver,
     spring::Spring,
     world::World,
-    math::Vec2
+    math::Vec2f
 };
 
 #[cfg(test)]
@@ -39,18 +39,18 @@ async fn main() {
     // Will be moved to a separate function for initialization later
     world.add_particle(
         Particle::new(0)
-            .with_pos(math::Vec2::new(screen_width() / 2.0 - 100.0, screen_height() / 2.0))
+            .with_pos(math::Vec2f::new(screen_width() / 2.0 - 100.0, screen_height() / 2.0))
             .with_mass(100.0)
             // .as_fixed()
         );
         world.add_particle(
             Particle::new(1)
-            .with_pos(math::Vec2::new(screen_width() / 2.0 - 100.0 + 200.0, screen_height() / 2.0))
+            .with_pos(math::Vec2f::new(screen_width() / 2.0 - 100.0 + 200.0, screen_height() / 2.0))
             .with_mass(100.0)
         );
         world.add_particle(
             Particle::new(2)
-            .with_pos(math::Vec2::new(screen_width() / 2.0, screen_height() / 2.0 - 100.0))
+            .with_pos(math::Vec2f::new(screen_width() / 2.0, screen_height() / 2.0 - 100.0))
             .with_mass(100.0)
     );
 
@@ -91,7 +91,7 @@ async fn main() {
     let renderer = Renderer::new();
     let mut solver = Solver::new()
         .with_step(1.0/600.0)
-        .with_bounds(Vec2::new(300.0, 50.0), Vec2::new(1080.0, 600.0));
+        .with_bounds(Vec2f::new(300.0, 50.0), Vec2f::new(1080.0, 600.0));
     let mut hud       = Hud::new();
 
 
