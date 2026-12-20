@@ -50,7 +50,7 @@ async fn main() {
         world.add_particle(
             Particle::new(2)
             .with_pos(math::Vec2f::new(screen_width() / 2.0, screen_height() / 2.0 - 100.0))
-            .with_mass(100.0)
+            .with_mass(1000.0)
     );
 
     let stiffness = 100000.0; // mass/s^2
@@ -93,7 +93,7 @@ async fn main() {
         .with_bounds(Vec2f::new(300.0, 50.0), Vec2f::new(1080.0, 600.0));
     let mut hud       = Hud::new();
 
-    let test_force_coeff = 150000.0;
+    let test_force_coeff = 1500.0;
 
     let mut accumulator = 0.0;
     loop {
@@ -107,22 +107,22 @@ async fn main() {
 
             if key == KeyCode::W {
                 for particle in &mut world.particles {
-                    particle.apply(math::Vec2f::new(0.0, -test_force_coeff));
+                    particle.apply_acc(math::Vec2f::new(0.0, -test_force_coeff));
                 }
             }
             if key == KeyCode::S {
                 for particle in &mut world.particles {
-                    particle.apply(math::Vec2f::new(0.0, test_force_coeff));
+                    particle.apply_acc(math::Vec2f::new(0.0, test_force_coeff));
                 }
             }
             if key == KeyCode::A {
                 for particle in &mut world.particles {
-                    particle.apply(math::Vec2f::new(-test_force_coeff, 0.0));
+                    particle.apply_acc(math::Vec2f::new(-test_force_coeff, 0.0));
                 }
             }
             if key == KeyCode::D {
                 for particle in &mut world.particles {
-                    particle.apply(math::Vec2f::new(test_force_coeff, 0.0));
+                    particle.apply_acc(math::Vec2f::new(test_force_coeff, 0.0));
                 }
             }
         }
