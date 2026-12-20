@@ -1,6 +1,9 @@
 /* Math helpers.
  */
 
+use std::fmt;
+
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Vec2f {
     pub x: f32,
@@ -44,5 +47,13 @@ impl Vec2f {
     pub fn normalize(self) -> Vec2f {
        let len = self.length();
         if len < 1e-6 { Vec2f::zero() } else { self.scale(1.0 / len) }   
+    }
+
+}
+
+
+impl fmt::Display for Vec2f {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "({}, {})", self.x, self.y)
     }
 }
