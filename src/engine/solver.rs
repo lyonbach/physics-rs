@@ -1,6 +1,6 @@
-use crate::constants::ABSOLUTE_EPSILON;
-use crate::math::Vec2f;
-use crate::world::World;
+use super::constants::ABSOLUTE_EPSILON;
+use super::math::Vec2f;
+use super::world::World;
 
 
 pub struct Bounds {

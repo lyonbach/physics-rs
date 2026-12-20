@@ -1,23 +1,15 @@
-mod constants;
-mod environment;
-mod math;
-mod particle;
-mod renderer;
-mod spring;
-mod world;
-mod solver;
+mod engine;
 mod hud;
-
 
 use macroquad::prelude::*;
 use crate::{
     hud::Hud,
-    particle::Particle,
-    renderer::Renderer,
-    solver::Solver,
-    spring::Spring,
-    world::World,
-    math::Vec2f
+    engine::particle::Particle,
+    engine::renderer::Renderer,
+    engine::solver::Solver,
+    engine::spring::Spring,
+    engine::world::World,
+    engine::math::{self, Vec2f}
 };
 
 #[cfg(test)]

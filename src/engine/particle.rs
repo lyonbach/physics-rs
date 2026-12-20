@@ -1,5 +1,5 @@
 //! Defines a Particle struct representing a point mass in 2D space with position, velocity, acceleration, and force.
-use crate::math::Vec2f;
+use super::math::Vec2f;
 
 
 #[derive(Debug, Clone)]

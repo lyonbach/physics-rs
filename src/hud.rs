@@ -1,6 +1,6 @@
 use macroquad::text::draw_multiline_text;
-use crate::solver::Solver;
-use crate::world::World;
+use crate::engine::solver::Solver;
+use crate::engine::world::World;
 
 pub struct Hud {
     pub offset_y: f32,
@@ -42,7 +42,7 @@ impl Hud {
         ((sum_x / count) as i32, (sum_y / count) as i32)
     }
 
-    pub fn render(&mut self, world: &crate::world::World, solver: &Solver, dt: f32) {
+    pub fn render(&mut self, world: &World, solver: &Solver, dt: f32) {
         let fps = 1.0 / dt;
         let (avg_px, avg_py) = self.get_average_pos(world);
         let (avg_vx, avg_vy) = self.get_average_vel(world);

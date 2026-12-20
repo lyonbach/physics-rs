@@ -1,6 +1,6 @@
-use crate::particle::Particle;
-use crate::spring::Spring;
-use crate::environment::Environment;
+use super::environment::Environment;
+use super::particle::Particle;
+use super::spring::Spring;
 
 pub struct World {
     pub particles: Vec<Particle>,

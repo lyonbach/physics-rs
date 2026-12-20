@@ -1,4 +1,4 @@
-use crate::world::World;
+use super::world::World;
 
 pub struct Renderer {}
 
