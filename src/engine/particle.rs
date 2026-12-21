@@ -4,7 +4,7 @@ use super::math::Vec2f;
 
 #[derive(Debug, Clone)]
 pub struct Particle {
-    pub id   : u32,  // Names will be stored as a mapping somewhere else.
+    pub id   : usize,  // Names will be stored as a mapping somewhere else.
     pub force: Vec2f,
     pub acc  : Vec2f,
     pub vel  : Vec2f,
@@ -15,7 +15,7 @@ pub struct Particle {
 }
 
 impl Particle {
-    pub fn new(id: u32) -> Particle {
+    pub fn new(id: usize) -> Particle {
         Particle {
             id,
             force: Vec2f::zero(),

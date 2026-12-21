@@ -1,7 +1,10 @@
 mod engine;
 mod hud;
+mod triangle;
 
 use macroquad::prelude::*;
+
+use crate::triangle::{Triangle, TriangleDesc};
 use crate::{
     hud::Hud,
     engine::particle::Particle,
@@ -27,66 +30,21 @@ fn window_conf() -> Conf {
 #[macroquad::main(window_conf)]
 async fn main() {
     let mut world: World = World::new();
-
-    // Will be moved to a separate function for initialization later
-    world.add_particle(
-        Particle::new(0)
-            .with_pos(math::Vec2f::new(screen_width() / 2.0 - 100.0, screen_height() / 2.0))
-            .with_mass(100.0)
-        );
-        world.add_particle(
-            Particle::new(1)
-            .with_pos(math::Vec2f::new(screen_width() / 2.0 - 100.0 + 200.0, screen_height() / 2.0))
-            .with_mass(100.0)
-        );
-        world.add_particle(
-            Particle::new(2)
-            .with_pos(math::Vec2f::new(screen_width() / 2.0, screen_height() / 2.0 - 100.0))
-            .with_mass(1000.0)
-    );
-
     let stiffness = 100000.0; // mass/s^2
     let damping = 1000.0;    // mass/s
-    let rl01 = world.particles[0].pos.sub(world.particles[1].pos).length();
-    let rl12 = world.particles[1].pos.sub(world.particles[2].pos).length();
-    let rl02 = world.particles[0].pos.sub(world.particles[2].pos).length();
-
-    world.add_spring(
-        Spring::new(
-            0,
-            1,
-            rl01,
-            stiffness,
-            damping
-        )
-    );
-    world.add_spring(
-        Spring::new(
-            1,
-            2,
-            rl12,
-            stiffness,
-            damping
-        )
-    );
-    world.add_spring(
-        Spring::new(
-            0,
-            2,
-            rl02,
-            stiffness,
-            damping
-        )
-    );
+    let mass = 100.0;
 
     let renderer = Renderer::new();
     let mut solver = Solver::new()
         .with_step(1.0/600.0)
         .with_bounds(Vec2f::new(300.0, 50.0), Vec2f::new(1080.0, 600.0));
-    let mut hud       = Hud::new();
 
-    let test_force_coeff = 1500.0;
+        let mut hud = Hud::new();
 
+    let triangle_desc = TriangleDesc { center: Vec2f::new(640.0, 360.0), size: 200.0, mass, stiffness, damping };
+    let _triangle = Triangle::new(&mut world, triangle_desc);
+    
+    let test_force_coeff = 1500.0;  // FIXME
     let mut accumulator = 0.0;
     loop {
 
@@ -126,7 +84,7 @@ async fn main() {
             accumulator -= solver.simulation_step;
         }
         renderer.clear();
-        renderer.render(&world);
+        renderer.render(&world, solver.simulation_step);
         hud.render(&world, &solver, dt);
         next_frame().await;
     }

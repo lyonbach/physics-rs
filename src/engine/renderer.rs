@@ -8,15 +8,22 @@ impl Renderer {
     pub fn new() -> Self {
         Renderer {}
     }
+
     pub fn clear(&self) {
         clear_background(BLACK);
     }
 
-    pub fn render(&self, world: &World) {
+    pub fn render(&self, world: &World, step: f32) {
         for particle in &world.particles {
             match particle.fixed {
                 true => draw_circle(particle.pos.x, particle.pos.y, 5.0, RED),
                 false => draw_circle(particle.pos.x, particle.pos.y, 5.0, YELLOW),
+            }
+
+            // Temporary
+            for particle in &world.particles {
+                let next_pos = particle.pos.add(particle.vel.scale(step)); // Assuming dt = 1.0 for rendering purposes
+                draw_line(particle.pos.x, particle.pos.y, next_pos.x, next_pos.y, 1.0, GREEN);
             }
         }
         for spring in &world.springs {
@@ -39,4 +46,5 @@ impl Renderer {
             draw_line(a.pos.x, a.pos.y, b.pos.x, b.pos.y, 2.0, color);
         }
     }
+
 }
