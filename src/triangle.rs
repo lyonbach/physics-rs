@@ -34,7 +34,6 @@ impl Triangle {
         let size = desc.size;
         let center = desc.center;
     
-        // First point
         let pid = world.particles.len();
         
         let pos0 = Vec2f { x: center.x - size / 2.0, y: center.y + size / 3.0 };
@@ -56,9 +55,9 @@ impl Triangle {
         let rl01 = pos0.sub(pos1).length();
         let rl12 = pos1.sub(pos2).length();
         let rl02 = pos0.sub(pos2).length();
-        let s0 = Spring::new(pid, pid + 1, rl01, stiffness, damping);
-        let s1 = Spring::new(pid + 1, pid + 2, rl12, stiffness, damping);
-        let s2 = Spring::new(pid, pid + 2, rl02, stiffness, damping);
+        let s0 = Spring::new(sid, pid, pid + 1, rl01, stiffness, damping);
+        let s1 = Spring::new(sid + 1, pid + 1, pid + 2, rl12, stiffness, damping);
+        let s2 = Spring::new(sid + 2, pid, pid + 2, rl02, stiffness, damping);
 
         world.add_particle(p0);
         world.add_particle(p1);
@@ -68,4 +67,17 @@ impl Triangle {
         world.add_spring(s2);
         Triangle { id, particles: [pid, pid + 1, pid + 2], springs: [sid, sid + 1, sid + 2] }
     }
+
+    pub fn remove(&self, world: &mut World) {
+        for &sid in &self.springs {
+            println!("Removing spring with id: {}", sid);
+            world.remove_spring(sid);
+        }
+        for &pid in &self.particles {
+            println!("Removing particle with id: {}", pid);
+            world.remove_particle(pid);
+        }
+        world.remove_object(self.id);
+    }
+
 }

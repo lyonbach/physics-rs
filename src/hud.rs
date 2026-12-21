@@ -14,53 +14,33 @@ impl Hud {
         }
     }
 
-    fn get_average_pos(&self, world: &World) -> (i32, i32) {
-        let mut sum_x = 0.0;
-        let mut sum_y = 0.0;
-        let count = world.particles.len() as f32;
-        if count == 0.0 {
-            return (0, 0);
-        }
-        for particle in &world.particles {
-            sum_x += particle.pos.x;
-            sum_y += particle.pos.y;
-        }
-        ((sum_x / count) as i32, (sum_y / count) as i32)
-    }
-
-    fn get_average_vel(&self, world: &World) -> (i32, i32) {
-        let mut sum_x = 0.0;
-        let mut sum_y = 0.0;
-        let count = world.particles.len() as f32;
-        if count == 0.0 {
-            return (0, 0);
-        }
-        for particle in &world.particles {
-            sum_x += particle.vel.x;
-            sum_y += particle.vel.y;
-        }
-        ((sum_x / count) as i32, (sum_y / count) as i32)
-    }
-
     pub fn render(&mut self, world: &World, solver: &Solver, dt: f32) {
         let fps = 1.0 / dt;
-        let (avg_px, avg_py) = self.get_average_pos(world);
-        let (avg_vx, avg_vy) = self.get_average_vel(world);
+        let color = macroquad::color::WHITE;
+        let mut particles_text = "".to_string();
+        for particle in &world.particles {
+            particles_text.push_str(&format!("{}, ", particle.id));
+        }
+        let mut springs_text = "".to_string();
+        for spring in &world.springs {
+            springs_text.push_str(&format!("{}, ", spring.id));
+        }
+
+        let mut objects_text = "".to_string();
+        for object in &world.objects {
+            objects_text.push_str(&format!("{}, ", object.id));
+        }
         let text = format!(
-            "FPS: {:.2}\nSimulation Time: {:.2}\nParticles: {}\nSprings: {}\nAverage Pos: ({:.2}, {:.2})\nAverage Vel: ({:.2}, {:.2})",
+            "FPS: {:.2}\nSimulation Time: {:.2}\nParticles: {}\nSprings: {}\nObjects: {}",
             fps,
             solver.simulation_time,
-            world.particles.len(),
-            world.springs.len(),
-            avg_px,
-            avg_py,
-            avg_vx,
-            avg_vy,
+            particles_text,
+            springs_text,
+            objects_text,
         );
         let x = 10.0;
         let y = 10.0;
         let font_size = 20.0;
-        let color = macroquad::color::WHITE;
         draw_multiline_text(&text, x, y+self.offset_y, font_size, Some(1.5), color);
 
         // Draw simulation bounds

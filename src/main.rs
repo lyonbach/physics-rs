@@ -39,11 +39,9 @@ async fn main() {
         .with_step(1.0/600.0)
         .with_bounds(Vec2f::new(300.0, 50.0), Vec2f::new(1080.0, 600.0));
 
-        let mut hud = Hud::new();
+    let mut hud = Hud::new();
+    let mut triangle_desc = TriangleDesc { center: Vec2f::new(640.0, 360.0), size: 200.0, mass, stiffness, damping };
 
-    let triangle_desc = TriangleDesc { center: Vec2f::new(640.0, 360.0), size: 200.0, mass, stiffness, damping };
-    let _triangle = Triangle::new(&mut world, triangle_desc);
-    
     let test_force_coeff = 1500.0;  // FIXME
     let mut accumulator = 0.0;
     loop {
@@ -76,8 +74,32 @@ async fn main() {
                 }
             }
         }
+        for key in get_keys_released() {
+            if key == KeyCode::R {
+                if let Some(last) = world.objects.pop() {
+                    println!("{}", world.objects.len());
+                    for spring_id in last.springs {
+                        world.remove_spring(spring_id);
+                    }
+                    for particle_id in last.particles {
+                        world.remove_particle(particle_id);
+                    }
+                    world.remove_object(last.id);
+                }
+            }
 
-        let dt = get_frame_time().min(0.05);   // seconds since the last frame
+        }
+
+        if is_mouse_button_released(MouseButton::Left) {
+            let mouse_pos = mouse_position();
+            triangle_desc.center.x = mouse_pos.0;
+            triangle_desc.center.y = mouse_pos.1;
+            let obj = Triangle::new(&mut world, triangle_desc);
+            println!("Created triangle with id: {}", obj.id);
+            world.add_object(obj);
+        }
+
+        let dt = get_frame_time().min(0.05);
         accumulator += dt;
         while accumulator >= solver.simulation_step {
             solver.step(&mut world, solver.simulation_step);
