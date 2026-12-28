@@ -18,16 +18,17 @@ impl Hud {
         let fps = 1.0 / dt;
         let color = macroquad::color::WHITE;
         let mut particles_text = "".to_string();
-        for particle in &world.particles {
+        for particle in world.particles.iter() {
             particles_text.push_str(&format!("{}, ", particle.id));
         }
+
         let mut springs_text = "".to_string();
-        for spring in &world.springs {
+        for spring in world.springs.iter() {
             springs_text.push_str(&format!("{}, ", spring.id));
         }
 
         let mut objects_text = "".to_string();
-        for object in &world.objects {
+        for object in world.objects.iter() {
             objects_text.push_str(&format!("{}, ", object.id));
         }
         let text = format!(

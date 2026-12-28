@@ -1,22 +1,22 @@
 mod engine;
 mod hud;
-mod triangle;
+mod body;
 
 use macroquad::prelude::*;
 
-use crate::triangle::{Triangle, TriangleDesc};
+use crate::body::{Body, TriangleDesc};
 use crate::{
     hud::Hud,
-    engine::particle::Particle,
     engine::renderer::Renderer,
     engine::solver::Solver,
-    engine::spring::Spring,
     engine::world::World,
-    engine::math::{self, Vec2f}
+    engine::math::{self, Vec2f},
+    engine::slot::Slot,
 };
 
 #[cfg(test)]
 mod test_utilities;
+
 
 fn window_conf() -> Conf {
     Conf {
@@ -54,22 +54,22 @@ async fn main() {
             }
 
             if key == KeyCode::W {
-                for particle in &mut world.particles {
+                for particle in world.particles.iter_mut() {
                     particle.apply_acc(math::Vec2f::new(0.0, -test_force_coeff));
                 }
             }
             if key == KeyCode::S {
-                for particle in &mut world.particles {
+                for particle in world.particles.iter_mut() {
                     particle.apply_acc(math::Vec2f::new(0.0, test_force_coeff));
                 }
             }
             if key == KeyCode::A {
-                for particle in &mut world.particles {
+                for particle in world.particles.iter_mut() {
                     particle.apply_acc(math::Vec2f::new(-test_force_coeff, 0.0));
                 }
             }
             if key == KeyCode::D {
-                for particle in &mut world.particles {
+                for particle in world.particles.iter_mut() {
                     particle.apply_acc(math::Vec2f::new(test_force_coeff, 0.0));
                 }
             }
@@ -77,14 +77,13 @@ async fn main() {
         for key in get_keys_released() {
             if key == KeyCode::R {
                 if let Some(last) = world.objects.pop() {
-                    println!("{}", world.objects.len());
-                    for spring_id in last.springs {
+                    for spring_id in last.1.springs {
                         world.remove_spring(spring_id);
                     }
-                    for particle_id in last.particles {
+                    for particle_id in last.1.particles {
                         world.remove_particle(particle_id);
                     }
-                    world.remove_object(last.id);
+                    world.remove_object(last.0);
                 }
             }
 
@@ -94,7 +93,7 @@ async fn main() {
             let mouse_pos = mouse_position();
             triangle_desc.center.x = mouse_pos.0;
             triangle_desc.center.y = mouse_pos.1;
-            let obj = Triangle::new(&mut world, triangle_desc);
+            let obj = Body::triangle(&mut world, triangle_desc);
             println!("Created triangle with id: {}", obj.id);
             world.add_object(obj);
         }

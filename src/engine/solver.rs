@@ -40,13 +40,12 @@ impl Solver {
     pub fn step(&mut self, world: &mut World, dt: f32) {
 
         let apply_spring_forces = |world: &mut World| {
-            for i in 0..world.springs.len() {
-                let s = &world.springs[i];
+            for s in world.springs.iter() {
                 let (ia, ib) = (s.particle_a, s.particle_b);
                 let (k, c, rest) = (s.stiffness, s.damping, s.rest_length);
 
-                let pa = &world.particles[ia];
-                let pb = &world.particles[ib];
+                let pa = world.particles.get(ia).unwrap();
+                let pb = world.particles.get(ib).unwrap();
                 let diff = pa.pos.sub(pb.pos);
                 let length = diff.length();
 
@@ -63,9 +62,9 @@ impl Solver {
                 let fb = f.scale(-1.0);
 
                 // Apply the forces to the particles
-                let pa = &mut world.particles[s.particle_a];
+                let pa = world.particles.get_mut(s.particle_a).unwrap();
                 pa.apply(fa);
-                let pb = &mut world.particles[s.particle_b];
+                let pb = world.particles.get_mut(s.particle_b).unwrap();
                 pb.apply(fb);
             }
             };
@@ -82,7 +81,7 @@ impl Solver {
             let g = world.environment.gravity;
             let mu = world.environment.friction;
             for i in 0..world.particles.len() {
-                let particle = &mut world.particles[i];
+                let particle = world.particles.get_mut(i).unwrap();
                 // particle.apply_acc(Vec2f::new(0.0, g));
                 // particle.step(dt);
 

@@ -14,21 +14,21 @@ impl Renderer {
     }
 
     pub fn render(&self, world: &World, step: f32) {
-        for particle in &world.particles {
+        for particle in world.particles.iter() {
             match particle.fixed {
                 true => draw_circle(particle.pos.x, particle.pos.y, 5.0, RED),
                 false => draw_circle(particle.pos.x, particle.pos.y, 5.0, YELLOW),
             }
 
             // Temporary
-            for particle in &world.particles {
+            for particle in world.particles.iter() {
                 let next_pos = particle.pos.add(particle.vel.scale(step)); // Assuming dt = 1.0 for rendering purposes
                 draw_line(particle.pos.x, particle.pos.y, next_pos.x, next_pos.y, 1.0, GREEN);
             }
         }
-        for spring in &world.springs {
-            let a = &world.particles[spring.particle_a];
-            let b = &world.particles[spring.particle_b];
+        for spring in world.springs.iter() {
+            let a = world.particles.get(spring.particle_a).unwrap();
+            let b = world.particles.get(spring.particle_b).unwrap();
             
             let current_length = ((b.pos.x - a.pos.x).powi(2) + (b.pos.y - a.pos.y).powi(2)).sqrt();
             let diff = current_length - spring.rest_length;

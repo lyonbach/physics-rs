@@ -1,9 +1,7 @@
 use super::engine::particle::Particle;
 use super::engine::spring::Spring;
 use super::engine::world::World;
-use super::engine::solver::Solver;
 use super::engine::math::Vec2f;
-
 
 #[derive(Clone, Copy)]
 pub struct TriangleDesc {
@@ -18,14 +16,15 @@ impl Default for TriangleDesc {
     fn default() -> Self { Self { center: Vec2f::zero(), size: 1.0, mass: 100.0, stiffness: 10000.0, damping: 1000.0 } }
 }
 
-pub struct Triangle {
+#[derive(Debug)]
+pub struct Body {
     pub id: usize,
-    pub particles: [usize; 3],
-    pub springs: [usize; 3]
+    pub particles: Vec<usize>,
+    pub springs: Vec<usize>,
 }
 
-impl Triangle {
-    pub fn new(world: &mut World, desc: TriangleDesc) -> Self {
+impl Body {
+    pub fn triangle(world: &mut World, desc: TriangleDesc) -> Self {
         let mass = desc.mass;
         let stiffness = desc.stiffness;
         let damping = desc.damping;
@@ -65,7 +64,7 @@ impl Triangle {
         world.add_spring(s0);
         world.add_spring(s1);
         world.add_spring(s2);
-        Triangle { id, particles: [pid, pid + 1, pid + 2], springs: [sid, sid + 1, sid + 2] }
+        Body { id, particles: vec![pid, pid + 1, pid + 2], springs: vec![sid, sid + 1, sid + 2] }
     }
 
     pub fn remove(&self, world: &mut World) {

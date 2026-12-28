@@ -6,3 +6,4 @@ pub mod renderer;
 pub mod spring;
 pub mod world;
 pub mod solver;
+pub mod slot;
